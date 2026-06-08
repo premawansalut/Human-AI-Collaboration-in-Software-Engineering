@@ -1,0 +1,24 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local system and runtime files
+.DS_Store
+*.log
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Streamlit
+.streamlit/
+
+# Project temporary folders
+uploads/
+outputs/
+*.xlsx
+!sample_student_responses.xlsx
