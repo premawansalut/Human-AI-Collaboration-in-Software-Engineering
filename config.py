@@ -41,118 +41,39 @@ COLUMN_KEYWORDS = {
     "t2_likert_check": ["q25. i checked the ai-generated answer before using it.", "task 2 checked", "i checked the ai answer task 2", "task 2 check score"],
     "t2_likert_conf": ["q26. i am confident that my final task 2 answer is correct.", "task 2 confidence", "i am confident final answer is correct task 2", "task 2 confidence score"],
     
-    # Overall Feedback Columns
+    # Legacy survey feedback column. It is read for compatibility but not scored.
     "overall_usefulness": ["q27. overall, how useful was the ai assistant during both programming tasks?", "overall ai usefulness", "overall feedback", "overall usefulness", "ai usefulness"]
 }
 
 # Marking Scheme Allocations
-TASK1_MAX_MARKS = 45
-TASK2_MAX_MARKS = 45
-OVERALL_FEEDBACK_MAX_MARKS = 10
+TASK1_MAX_MARKS = 50
+TASK2_MAX_MARKS = 50
 TOTAL_MAX_MARKS = 100
 
 # Task Rubric Max Scores
 TASK_RUBRIC_LIMITS = {
-    "completion": 5.0,
-    "behaviour": 8.0,
-    "testing": 5.0,
-    "time": 5.0,
-    "experience": 7.0,
-    "code_quality": 15.0
+    "correctness": 30.0,
+    "readability": 10.0,
+    "maintainability": 10.0,
+    "code_quality": 50.0
 }
 
-# 1. Completion Scoring Rules
-# Completion: Yes = 5, Partially = 3, No = 0
-COMPLETION_SCORING = {
-    "yes": 5.0,
-    "partially": 3.0,
-    "no": 0.0
-}
-
-# 2. Behavioural Interaction Scoring Rules
-# Prompt refinement: Yes = 3, No = 1
-# AI answer usage: Modified = 5, Used directly = 4, Rejected = 2, Could not use = 1
-# (Note: Sum is max 3 + 5 = 8, matching behavioural max score of 8)
-PROMPT_REFINEMENT_SCORING = {
-    "yes": 3.0,
-    "no": 1.0
-}
-
-AI_USAGE_SCORING = {
-    "modified before using": 5.0,
-    "modified": 5.0,
-    "used directly": 4.0,
-    "rejected and wrote my own answer": 2.0,
-    "rejected": 2.0,
-    "could not use the ai answer": 1.0,
-    "could not use": 1.0
-}
-
-# 3. Testing Behaviour Scoring Rules
-# 3 or more runs = 5, 2 runs = 4, 1 run = 2, 0 runs = 0
-TESTING_RUNS_SCORING = {
-    "3 or more": 5.0,
-    "3+": 5.0,
-    "2": 4.0,
-    "1": 2.0,
-    "0": 0.0
-}
-
-# 4. Time Efficiency Scoring Rules
-# 0 to 20 minutes = 5
-# 21 to 30 minutes = 4
-# 31 to 45 minutes = 3
-# 46 to 60 minutes = 2
-# More than 60 mins = 1
-def calculate_time_score(minutes):
-    try:
-        mins = float(minutes)
-    except (ValueError, TypeError):
-        return 1.0  # Default low score for invalid or empty time
-    
-    if mins <= 20.0:
-        return 5.0
-    elif mins <= 30.0:
-        return 4.0
-    elif mins <= 45.0:
-        return 3.0
-    elif mins <= 60.0:
-        return 2.0
-    else:
-        return 1.0
-
-# 5. Experience Likert Scaling (Max: 7 marks)
-# Equation: round((average_likert / 5) * 7, 2)
-def calculate_experience_score(scores, max_marks=7.0):
-    valid_scores = []
-    for s in scores:
-        try:
-            val = float(s)
-            if 1.0 <= val <= 5.0:
-                valid_scores.append(val)
-        except (ValueError, TypeError):
-            continue
-            
-    if not valid_scores:
-        return 0.0
-        
-    average = sum(valid_scores) / len(valid_scores)
-    return round((average / 5.0) * max_marks, 2)
-
-# 6. Correctness Score from pass rate (1 to 5)
+# Correctness score from pass rate (0 to 30)
 def calculate_correctness_score(pass_rate):
     if pass_rate >= 90.0:
-        return 5.0
+        return 30.0
     elif pass_rate >= 70.0:
-        return 4.0
+        return 24.0
     elif pass_rate >= 50.0:
-        return 3.0
+        return 18.0
     elif pass_rate >= 30.0:
-        return 2.0
+        return 12.0
+    elif pass_rate > 0.0:
+        return 6.0
     else:
-        return 1.0
+        return 0.0
 
-# 7. Collaboration Level Mapping
+# Collaboration Level Mapping
 def assign_collaboration_level(final_mark):
     if final_mark >= 80.0:
         return "High"

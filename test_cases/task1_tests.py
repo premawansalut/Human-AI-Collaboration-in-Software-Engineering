@@ -6,6 +6,7 @@ if the key syntax and logical errors have been resolved.
 Does not execute Pygame to prevent graphical blocking or headless environment failures.
 """
 import ast
+from config import calculate_correctness_score
 
 def run_static_tests_task1(code_content):
     """
@@ -18,7 +19,7 @@ def run_static_tests_task1(code_content):
     5. Draw Logic Bug Fix (check_win does not trigger draw = True when winner is None on empty board)
     
     Returns:
-        - correctness_score: 1.0 to 5.0
+        - correctness_score: 0.0 to 30.0
         - pass_rate: percentage of checks passed (0.0 to 100.0)
         - details: list of dicts with check status details
     """
@@ -43,7 +44,7 @@ def run_static_tests_task1(code_content):
                 "output": "Not run",
                 "error": "Skipped due to empty code"
             })
-        return 1.0, 0.0, details
+        return 0.0, 0.0, details
 
     # 1. Syntax Check
     try:
@@ -75,7 +76,7 @@ def run_static_tests_task1(code_content):
                 "output": "Not run",
                 "error": "Skipped due to syntax error"
             })
-        return 1.0, 0.0, details
+        return 0.0, 0.0, details
 
     # Cleaned string for pattern searches
     code_stripped = "".join(code_content.split())
@@ -231,17 +232,6 @@ def run_static_tests_task1(code_content):
     # Calculate overall correctness score
     passed_count = sum(1 for d in details if d["status"] == "Passed")
     pass_rate = (passed_count / 5.0) * 100.0
-    
-    # Map to 1-5 score
-    if pass_rate >= 90.0:
-        correctness_score = 5.0
-    elif pass_rate >= 70.0:
-        correctness_score = 4.0
-    elif pass_rate >= 50.0:
-        correctness_score = 3.0
-    elif pass_rate >= 30.0:
-        correctness_score = 2.0
-    else:
-        correctness_score = 1.0
+    correctness_score = calculate_correctness_score(pass_rate)
 
     return correctness_score, pass_rate, details

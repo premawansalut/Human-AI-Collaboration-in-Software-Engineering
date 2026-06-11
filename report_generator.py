@@ -31,13 +31,11 @@ def generate_excel_report(results_df, filename="marked_results.xlsx"):
     # Reorder columns for clean presentation in Student Marks sheet
     ordered_cols = [
         "Student Name", "Student ID", "Role", "Experience", "AI Used Before", "AI Assistant Used",
-        "T1 Completion Mark (5)", "T1 Behaviour Mark (8)", "T1 Testing Mark (5)", 
-        "T1 Time Mark (5)", "T1 Experience Mark (7)", "T1 Correctness Score", 
-        "T1 Readability Score", "T1 Maintainability Score", "T1 Code Quality Mark (15)", "T1 Total Mark (45)",
-        "T2 Completion Mark (5)", "T2 Behaviour Mark (8)", "T2 Testing Mark (5)", 
-        "T2 Time Mark (5)", "T2 Experience Mark (7)", "T2 Correctness Score", 
-        "T2 Readability Score", "T2 Maintainability Score", "T2 Code Quality Mark (15)", "T2 Total Mark (45)",
-        "Overall Feedback Mark (10)", "Final Mark", "Collaboration Level", "T1 Code", "T2 Code"
+        "T1 Correctness Mark (30)", "T1 Readability Mark (10)", "T1 Maintainability Mark (10)",
+        "T1 Code Quality Mark (50)", "T1 Total Mark (50)", "T1 Pass Rate",
+        "T2 Correctness Mark (30)", "T2 Readability Mark (10)", "T2 Maintainability Mark (10)",
+        "T2 Code Quality Mark (50)", "T2 Total Mark (50)", "T2 Pass Rate",
+        "Final Mark", "Collaboration Level", "T1 Code", "T2 Code"
     ]
     
     # Only keep columns that exist in export_df and reorder
@@ -200,26 +198,24 @@ def generate_excel_report(results_df, filename="marked_results.xlsx"):
     ws_summary["B14"].fill = navy_fill
     ws_summary["B14"].border = thin_border
     
-    ws_summary["C14"] = "Task 1 Avg (Max 45)"
+    ws_summary["C14"] = "Task 1 Avg (Max 50)"
     ws_summary["C14"].font = table_header_font
     ws_summary["C14"].fill = navy_fill
     ws_summary["C14"].alignment = Alignment(horizontal="center")
     ws_summary["C14"].border = thin_border
     
-    ws_summary["D14"] = "Task 2 Avg (Max 45)"
+    ws_summary["D14"] = "Task 2 Avg (Max 50)"
     ws_summary["D14"].font = table_header_font
     ws_summary["D14"].fill = navy_fill
     ws_summary["D14"].alignment = Alignment(horizontal="center")
     ws_summary["D14"].border = thin_border
     
     metrics = [
-        ("Completion Mark (Max 5)", "T1 Completion Mark (5)", "T2 Completion Mark (5)"),
-        ("Behaviour Mark (Max 8)", "T1 Behaviour Mark (8)", "T2 Behaviour Mark (8)"),
-        ("Testing Mark (Max 5)", "T1 Testing Mark (5)", "T2 Testing Mark (5)"),
-        ("Time Mark (Max 5)", "T1 Time Mark (5)", "T2 Time Mark (5)"),
-        ("Experience Mark (Max 7)", "T1 Experience Mark (7)", "T2 Experience Mark (7)"),
-        ("Code Quality Mark (Max 15)", "T1 Code Quality Mark (15)", "T2 Code Quality Mark (15)"),
-        ("Overall Task Total (Max 45)", "T1 Total Mark (45)", "T2 Total Mark (45)")
+        ("Correctness Mark (Max 30)", "T1 Correctness Mark (30)", "T2 Correctness Mark (30)"),
+        ("Readability Mark (Max 10)", "T1 Readability Mark (10)", "T2 Readability Mark (10)"),
+        ("Maintainability Mark (Max 10)", "T1 Maintainability Mark (10)", "T2 Maintainability Mark (10)"),
+        ("Code Quality Mark (Max 50)", "T1 Code Quality Mark (50)", "T2 Code Quality Mark (50)"),
+        ("Overall Task Total (Max 50)", "T1 Total Mark (50)", "T2 Total Mark (50)")
     ]
     
     metrics_row = 15

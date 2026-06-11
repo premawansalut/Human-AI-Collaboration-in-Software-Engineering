@@ -25,8 +25,8 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* Apply modern font globally */
-html, body, [class*="css"], [class*="st-"] {
+/* Apply modern font to app text without overriding Streamlit icon fonts. */
+html, body, .stApp, [data-testid="stMarkdownContainer"], button, input, textarea, select, label {
     font-family: 'Outfit', sans-serif;
 }
 
@@ -131,6 +131,63 @@ section[data-testid="stSidebar"] {
     border-right: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+section[data-testid="stSidebar"] .sidebar-title {
+    color: #f8fafc;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0.25rem 0 0.2rem;
+}
+
+section[data-testid="stSidebar"] .sidebar-helper {
+    color: #cbd5e1;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin-bottom: 0.8rem;
+}
+
+section[data-testid="stSidebar"] .sidebar-panel {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    margin-bottom: 0.85rem;
+    padding: 0.95rem;
+    overflow: hidden;
+}
+
+section[data-testid="stSidebar"] .sidebar-panel-title {
+    color: #f8fafc;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+section[data-testid="stSidebar"] .sidebar-panel table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e2e8f0;
+    font-size: 0.86rem;
+}
+
+section[data-testid="stSidebar"] .sidebar-panel th,
+section[data-testid="stSidebar"] .sidebar-panel td {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 0.38rem 0;
+    text-align: left;
+}
+
+section[data-testid="stSidebar"] .sidebar-panel td:last-child,
+section[data-testid="stSidebar"] .sidebar-panel th:last-child {
+    text-align: right;
+    color: #f8fafc;
+}
+
+section[data-testid="stSidebar"] .small-muted {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    margin-top: 0.65rem;
+}
+
 /* General spacing adjustments */
 div[data-testid="stBlock"] {
     margin-bottom: 1rem;
@@ -153,35 +210,43 @@ if "column_mapping" not in st.session_state:
 # Sidebar Configuration panel
 with st.sidebar:
     st.image("https://img.icons8.com/isometric/512/bot.png", width=70)
-    st.markdown("### System Configuration")
-    st.info("Dynamic weights and parameter configurations for evaluating student submissions.")
+    st.markdown("<div class='sidebar-title'>Marking setup</div>", unsafe_allow_html=True)
+    st.markdown(
+        "<div class='sidebar-helper'>Final marks are calculated from code quality only.</div>",
+        unsafe_allow_html=True
+    )
     
-    with st.expander("📊 Scoring Rubric Breakdown"):
-        st.markdown("""
-        **Total: 100 Marks**
-        - **Task 1**: Max 45 Marks
-        - **Task 2**: Max 45 Marks
-        - **Overall Usefulness**: Max 10 Marks
-        
-        **Per-Task Rubric (45 Marks):**
-        - Completion: 5 Marks
-        - Behaviour (AI interaction): 8 Marks
-        - Testing Behavior: 5 Marks
-        - Time Efficiency: 5 Marks
-        - User Experience (Likert): 7 Marks
-        - Code Quality: 15 Marks
-          *(Correctness 5 + Readability 5 + Maintainability 5)*
-        """)
-        
-    with st.expander("🛠️ Isolated Execution Settings"):
-        st.write("**Language:** Python 3.x")
-        st.write("**Timeout limit:** 2.0s per test case")
-        st.write("**Sandbox:** Local Subprocess")
-        st.write("**Testing Inputs:** Stdin piping")
+    st.markdown("""
+    <div class="sidebar-panel">
+        <div class="sidebar-panel-title">Scoring rubric</div>
+        <table>
+            <tr><th>Section</th><th>Marks</th></tr>
+            <tr><td>Task 1</td><td>50</td></tr>
+            <tr><td>Task 2</td><td>50</td></tr>
+        </table>
+        <div class="small-muted">Each task is marked using code quality only.</div>
+        <table>
+            <tr><th>Code quality item</th><th>Marks</th></tr>
+            <tr><td>Correctness</td><td>30</td></tr>
+            <tr><td>Readability</td><td>10</td></tr>
+            <tr><td>Maintainability</td><td>10</td></tr>
+        </table>
+    </div>
+    <div class="sidebar-panel">
+        <div class="sidebar-panel-title">Execution settings</div>
+        <table>
+            <tr><td>Language</td><td>Python 3.x</td></tr>
+            <tr><td>Timeout</td><td>2 seconds</td></tr>
+            <tr><td>Execution</td><td>Local subprocess</td></tr>
+            <tr><td>Test input</td><td>Standard input</td></tr>
+        </table>
+    </div>
+    """, unsafe_allow_html=True)
 
     # Helper button to generate sample responses
     st.markdown("---")
-    st.markdown("### Need test data?")
+    st.markdown("### Test data")
+    st.caption("Create a sample spreadsheet if you want to try the workflow before uploading real responses.")
     if st.button("Generate Sample Excel File"):
         try:
             from generate_sample_data import generate_responses_file
@@ -307,8 +372,8 @@ with tab_marking:
         # Filter details from table presentation
         display_cols = [
             "Student Name", "Student ID", 
-            "T1 Total Mark (45)", "T2 Total Mark (45)", 
-            "Overall Feedback Mark (10)", "Final Mark", 
+            "T1 Total Mark (50)", "T2 Total Mark (50)", 
+            "Final Mark", 
             "Collaboration Level"
         ]
         st.dataframe(rdf[display_cols], use_container_width=True)
@@ -362,9 +427,8 @@ with tab_inspector:
             **Role:** `{student_data['Role']}` | **Experience:** `{student_data['Experience']}` | **AI Tool:** `{student_data['AI Assistant Used']}` (AI before: `{student_data['AI Used Before']}`)
             
             **Final Grade:** `{student_data['Final Mark']} / 100` | 
-            **Task 1 Score:** `{student_data['T1 Total Mark (45)']} / 45` | 
-            **Task 2 Score:** `{student_data['T2 Total Mark (45)']} / 45` | 
-            **Overall Feedback Mark:** `{student_data['Overall Feedback Mark (10)']} / 10`
+            **Task 1 Score:** `{student_data['T1 Total Mark (50)']} / 50` | 
+            **Task 2 Score:** `{student_data['T2 Total Mark (50)']} / 50`
             """, unsafe_allow_html=True)
             st.markdown("---")
             
@@ -373,18 +437,11 @@ with tab_inspector:
             
             with col1:
                 st.markdown("### 📘 Task 1: Debug Pygame Tic Tac Toe")
-                st.write("**T1 Survey Behaviors:**")
-                st.write(f"- **Completion:** {student_data['T1 Completion Mark (5)']} / 5")
-                st.write(f"- **AI Interaction (Prompt + Usage):** {student_data['T1 Behaviour Mark (8)']} / 8")
-                st.write(f"- **Testing behavior:** {student_data['T1 Testing Mark (5)']} / 5")
-                st.write(f"- **Time efficiency:** {student_data['T1 Time Mark (5)']} / 5")
-                st.write(f"- **AI experience (Likert):** {student_data['T1 Experience Mark (7)']} / 7")
-                
-                st.write("**T1 Code Quality Scores (Static review):**")
-                st.write(f"- **Correctness (Automated tests):** {student_data['T1 Correctness Score']} / 5")
-                st.write(f"- **Readability (Style review):** {student_data['T1 Readability Score']} / 5")
-                st.write(f"- **Maintainability (Structure review):** {student_data['T1 Maintainability Score']} / 5")
-                st.write(f"- **Total Code Quality Mark:** **{student_data['T1 Code Quality Mark (15)']} / 15**")
+                st.write("**T1 Code Quality Scores:**")
+                st.write(f"- **Correctness (Automated tests):** {student_data['T1 Correctness Mark (30)']} / 30")
+                st.write(f"- **Readability (Style review):** {student_data['T1 Readability Mark (10)']} / 10")
+                st.write(f"- **Maintainability (Structure review):** {student_data['T1 Maintainability Mark (10)']} / 10")
+                st.write(f"- **Total Code Quality Mark:** **{student_data['T1 Code Quality Mark (50)']} / 50**")
                 
                 st.markdown("**Submitted Python Code:**")
                 if student_data["T1 Code"]:
@@ -412,18 +469,11 @@ with tab_inspector:
                     
             with col2:
                 st.markdown("### 📙 Task 2: Custom Sequence Generator")
-                st.write("**T2 Survey Behaviors:**")
-                st.write(f"- **Completion:** {student_data['T2 Completion Mark (5)']} / 5")
-                st.write(f"- **AI Interaction (Prompt + Usage):** {student_data['T2 Behaviour Mark (8)']} / 8")
-                st.write(f"- **Testing behavior:** {student_data['T2 Testing Mark (5)']} / 5")
-                st.write(f"- **Time efficiency:** {student_data['T2 Time Mark (5)']} / 5")
-                st.write(f"- **AI experience (Likert):** {student_data['T2 Experience Mark (7)']} / 7")
-                
-                st.write("**T2 Code Quality Scores (Static review):**")
-                st.write(f"- **Correctness (Automated tests):** {student_data['T2 Correctness Score']} / 5")
-                st.write(f"- **Readability (Style review):** {student_data['T2 Readability Score']} / 5")
-                st.write(f"- **Maintainability (Structure review):** {student_data['T2 Maintainability Score']} / 5")
-                st.write(f"- **Total Code Quality Mark:** **{student_data['T2 Code Quality Mark (15)']} / 15**")
+                st.write("**T2 Code Quality Scores:**")
+                st.write(f"- **Correctness (Automated tests):** {student_data['T2 Correctness Mark (30)']} / 30")
+                st.write(f"- **Readability (Style review):** {student_data['T2 Readability Mark (10)']} / 10")
+                st.write(f"- **Maintainability (Structure review):** {student_data['T2 Maintainability Mark (10)']} / 10")
+                st.write(f"- **Total Code Quality Mark:** **{student_data['T2 Code Quality Mark (50)']} / 50**")
                 
                 st.markdown("**Submitted Python Code:**")
                 if student_data["T2 Code"]:

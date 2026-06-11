@@ -62,7 +62,7 @@ def test_task_code(code_content, task_number):
     """
     Tests student code for a specific task.
     Returns:
-        - correctness_score: 1 to 5 score
+        - correctness_score: 0 to 30 score
         - pass_rate: percentage of test cases passed (0.0 to 100.0)
         - details: list of dicts with test case status details
     """
@@ -76,7 +76,7 @@ def test_task_code(code_content, task_number):
 
     # If code is empty or missing
     if not code_content or not isinstance(code_content, str) or not code_content.strip():
-        return 1.0, 0.0, [{"name": "No code submitted", "status": "Failed", "error": "Empty code field"}]
+        return 0.0, 0.0, [{"name": "No code submitted", "status": "Failed", "error": "Empty code field"}]
 
     passed_count = 0
     details = []
